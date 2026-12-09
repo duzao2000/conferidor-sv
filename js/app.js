@@ -90,8 +90,12 @@ function aoSalvar(reg) {
 // A folha de conferência (conferencia.js) vira diálogo para teclado e leitor de tela: o foco entra nela ao abrir,
 // Esc equivale a "Pular" e, ao fechar, o foco volta para onde estava.
 let focoAntes = null;
+// Botão voltar do Android: a folha aberta ganha uma entrada no histórico; voltar fecha a folha (= "Pular") em vez
+// de fechar o app. Fechou por Salvar/Pular? A entrada sai do histórico.
 new MutationObserver(() => {
   const folha = $('.conf-folha');
+  if (folha && !history.state?.svFolha) history.pushState({ svFolha: true }, '');
+  if (!folha && history.state?.svFolha) history.back();
   if (folha && !folha.hasAttribute('tabindex')) {
     focoAntes ??= document.activeElement;
     folha.tabIndex = -1;
@@ -104,6 +108,7 @@ new MutationObserver(() => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('.conf-folha .conf-pular')?.click();
 });
+addEventListener('popstate', () => $('.conf-folha .conf-pular')?.click());
 
 const aqui = () => (pos ? Promise.resolve(pos) : new Promise((ok, falha) => navigator.geolocation.getCurrentPosition(
   ({ coords: c }) => ok({ lat: c.latitude, lon: c.longitude, acc: c.accuracy }), falha,
