@@ -1,1 +1,51 @@
-/* conferencia.css: dono em AGENTS.md */
+/* conferencia.css: folha inferior de conferência (A4). Contraste alto para uso ao sol, alvos ≥ 48 px. */
+.conf-folha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000;
+  display: flex; flex-direction: column; max-height: 88vh; max-height: 88dvh;
+  background: #fff; color: #111; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 24px rgba(0, 0, 0, .45);
+  font: 18px/1.35 system-ui, -apple-system, Roboto, sans-serif; padding-bottom: env(safe-area-inset-bottom);
+}
+.conf-folha [hidden] { display: none !important; }
+.conf-corpo { overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.conf-folha h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+.conf-folha p { margin: 0; }
+
+.conf-folha button {
+  min-height: 48px; padding: 10px 14px; font: inherit; font-weight: 700; text-align: left;
+  color: #111; background: #fff; border: 2px solid #111; border-radius: 10px; cursor: pointer;
+}
+.conf-folha button[aria-pressed="true"] { color: #fff; background: #0d47a1; border-color: #0d47a1; }
+.conf-folha button:focus-visible, .conf-campo input:focus-visible { outline: 3px solid #ff6f00; outline-offset: 2px; }
+.conf-folha button:disabled { opacity: .6; }
+
+.conf-candidato { display: flex; flex-direction: column; gap: 2px; }
+.conf-candidato strong { font-size: 1.5rem; }
+.conf-candidato span { font-weight: 500; }
+
+.conf-placa { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.conf-placa img { max-width: 100%; max-height: 28vh; object-fit: contain; }
+.conf-codigo { font-size: 2.6rem; font-weight: 800; letter-spacing: .02em; }
+.conf-info { font-weight: 600; text-align: center; }
+
+.conf-respostas { display: flex; flex-direction: column; gap: 10px; }
+.conf-sentido { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.conf-sentido button { text-align: center; padding: 10px 4px; }
+
+.conf-campo { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.conf-campo input {
+  min-height: 52px; box-sizing: border-box; width: 100%; padding: 8px 12px; font: inherit; font-size: 1.25rem;
+  color: #111; background: #fff; border: 2px solid #111; border-radius: 10px;
+}
+.conf-ponto, .conf-foto { display: flex; flex-direction: column; gap: 8px; }
+.conf-ponto-txt { font-weight: 700; color: #1b5e20; }
+.conf-previa { max-width: 100%; max-height: 160px; object-fit: contain; align-self: flex-start; border: 2px solid #111; }
+
+.conf-erro {
+  margin: 0 16px 8px; padding: 10px 12px; font-weight: 700; color: #b71c1c; background: #ffebee;
+  border-left: 6px solid #c62828; border-radius: 6px;
+}
+.conf-erro:empty { display: none; }
+
+.conf-rodape { display: flex; gap: 12px; padding: 12px 16px; border-top: 2px solid #ccc; }
+.conf-rodape button { flex: 1; min-height: 56px; text-align: center; }
+.conf-folha .conf-salvar { flex: 2; color: #fff; background: #1b5e20; border-color: #1b5e20; }
