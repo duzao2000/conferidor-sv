@@ -1,1 +1,20 @@
-/* saidas.css: dono em AGENTS.md */
+/* saidas.css: Números e Exportar (A5). Alto contraste para uso ao sol, alvos ≥ 48 px. */
+.sv-num, .sv-exportar { padding: 1rem; max-width: 32rem; color: #111; }
+.sv-numeros { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 1.125rem; background: #fff; }
+.sv-numeros caption { text-align: left; font-size: 1.25rem; font-weight: 700; padding-bottom: .5rem; }
+.sv-numeros caption b { color: #2e7d32; }
+.sv-numeros th, .sv-numeros td { padding: .625rem .5rem; border-bottom: 1px solid #bbb; }
+.sv-numeros th { text-align: left; font-weight: 400; }
+.sv-numeros td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sv-cor { display: inline-block; box-sizing: border-box; width: 1em; height: 1em; border: 3px solid; border-radius: 50%;
+  margin-right: .5rem; vertical-align: -.125em; }
+
+.sv-exportar { display: grid; gap: .75rem; }
+.sv-exportar label { display: grid; gap: .25rem; font-weight: 700; font-size: 1.125rem; }
+.sv-exportar select, .sv-exportar button { min-height: 48px; font-size: 1.125rem; border-radius: 8px; }
+.sv-exportar select { padding: 0 .5rem; border: 2px solid #333; background: #fff; color: #111; }
+.sv-exportar button { border: 0; background: #0d47a1; color: #fff; font-weight: 700; }
+.sv-exportar button:disabled { opacity: .5; }
+.sv-status { min-height: 1.5em; margin: 0; font-weight: 700; }
+.sv-erro { color: #c62828; }
+.sv-dica { margin: 0; color: #333; }
