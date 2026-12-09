@@ -24,7 +24,8 @@ function h(tag, props = {}, ...filhos) {
   return el;
 }
 
-function novaFolha(titulo) {
+// aoFechar: só quando o técnico fecha sem salvar ("Pular"); uma folha trocada por outra não chama.
+function novaFolha(titulo, aoFechar) {
   if (atual?.mexeu) return null; // nunca descarta o que o técnico já começou a responder
   atual?.fechar();
   const corpo = h('div', { className: 'conf-corpo' });
@@ -40,13 +41,13 @@ function novaFolha(titulo) {
     },
   };
   el.addEventListener('click', () => { f.mexeu = true; });
-  rodape.append(h('button', { type: 'button', className: 'conf-pular', textContent: 'Pular', onclick: () => f.fechar() }));
+  rodape.append(h('button', { type: 'button', className: 'conf-pular', textContent: 'Pular', onclick: () => { f.fechar(); aoFechar?.(); } }));
   document.body.append(el);
   return (atual = f);
 }
 
-export function abrirConferencia(candidatos, pos, { aoSalvar } = {}) {
-  const f = novaFolha('Conferência da placa');
+export function abrirConferencia(candidatos, pos, { aoSalvar, aoFechar } = {}) {
+  const f = novaFolha('Conferência da placa', aoFechar);
   if (!f) return;
   if (candidatos.length === 1) return ficha(f, candidatos[0], pos, aoSalvar);
   f.corpo.append(
@@ -56,8 +57,8 @@ export function abrirConferencia(candidatos, pos, { aoSalvar } = {}) {
   );
 }
 
-export function abrirForaDoProjeto(pos, { aoSalvar } = {}) {
-  const f = novaFolha('Placa fora do projeto');
+export function abrirForaDoProjeto(pos, { aoSalvar, aoFechar } = {}) {
+  const f = novaFolha('Placa fora do projeto', aoFechar);
   if (f) ficha(f, { item: null }, pos, aoSalvar);
 }
 

@@ -15,16 +15,18 @@
   color: #111; background: #fff; border: 2px solid #111; border-radius: 10px; cursor: pointer;
 }
 .conf-folha button[aria-pressed="true"] { color: #fff; background: #0d47a1; border-color: #0d47a1; }
-.conf-folha button:focus-visible, .conf-campo input:focus-visible { outline: 3px solid #ff6f00; outline-offset: 2px; }
+.conf-folha button:focus-visible, .conf-campo input:focus-visible { outline: 3px solid #d84315; outline-offset: 2px; }
+/* A folha recebe o foco ao abrir (app.js); o anel vai nos controles, não na folha inteira. */
+.conf-folha:focus { outline: none; }
 .conf-folha button:disabled { opacity: .6; }
 
 .conf-candidato { display: flex; flex-direction: column; gap: 2px; }
-.conf-candidato strong { font-size: 1.5rem; }
+.conf-candidato strong { font-size: 1.5rem; overflow-wrap: anywhere; }
 .conf-candidato span { font-weight: 500; }
 
 .conf-placa { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .conf-placa img { max-width: 100%; max-height: 28vh; object-fit: contain; }
-.conf-codigo { font-size: 2.6rem; font-weight: 800; letter-spacing: .02em; }
+.conf-codigo { font-size: 2.6rem; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; text-align: center; }
 .conf-info { font-weight: 600; text-align: center; }
 
 .conf-respostas { display: flex; flex-direction: column; gap: 10px; }
@@ -36,13 +38,14 @@
   min-height: 52px; box-sizing: border-box; width: 100%; padding: 8px 12px; font: inherit; font-size: 1.25rem;
   color: #111; background: #fff; border: 2px solid #111; border-radius: 10px;
 }
+.conf-campo input::placeholder { color: #555; } /* AAA no pop-up: o cinza padrão dá 4,6:1 */
 .conf-ponto, .conf-foto { display: flex; flex-direction: column; gap: 8px; }
 .conf-ponto-txt { font-weight: 700; color: #1b5e20; }
 .conf-previa { max-width: 100%; max-height: 160px; object-fit: contain; align-self: flex-start; border: 2px solid #111; }
 
 .conf-erro {
-  margin: 0 16px 8px; padding: 10px 12px; font-weight: 700; color: #b71c1c; background: #ffebee;
-  border-left: 6px solid #c62828; border-radius: 6px;
+  margin: 0 16px 8px; padding: 10px 12px; font-weight: 700; color: #8e0000; background: #ffebee;
+  border: 2px solid #c62828; border-radius: 10px;
 }
 .conf-erro:empty { display: none; }
 

@@ -1,5 +1,5 @@
 // Service worker do Conferidor SV: shell offline + cache dos tiles do OSM. Registrado pelo app.js (escopo: app/).
-const CACHE = 'sv-v1', TILES = 'sv-tiles', MAX_TILES = 3000;
+const CACHE = 'sv-v2', TILES = 'sv-tiles', MAX_TILES = 3000;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'js/app.js', 'js/regras.js', 'js/dados.js', 'js/mapa.js', 'js/conferencia.js', 'js/saidas.js',

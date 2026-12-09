@@ -1,6 +1,6 @@
 /* app.css: casca do app (A6). Uso ao sol, com uma mão: fundo claro, tinta quase preta, alvos ≥ 48 px. */
 :root {
-  --tinta: #111; --tinta-2: #333; --fundo: #fff; --fundo-2: #eef1f4; --primaria: #0d47a1; --foco: #ff6f00;
+  --tinta: #111; --tinta-2: #333; --fundo: #fff; --fundo-2: #eef1f4; --primaria: #0d47a1; --foco: #d84315; /* foco ≥ 3:1 no branco e no mapa */
   --nav: 68px; --fonte: system-ui, -apple-system, Roboto, sans-serif; --raio: 12px; --sombra: 0 2px 10px rgba(0, 0, 0, .3);
   color-scheme: light; accent-color: var(--primaria); caret-color: var(--primaria);
 }
@@ -61,11 +61,11 @@ main { position: relative; flex: 1; min-height: 0; }
 /* Aviso de erro do GPS (mapa.js) sobe para o topo: embaixo ele cobriria o zoom e os botões. */
 #mapa .sv-gps-aviso { top: 72px; bottom: auto; }
 
+/* Sem projeto: o mesmo aviso no meio do mapa e no lugar de Números e Exportar (app.js semProjeto). */
 .vazio {
-  position: absolute; z-index: 1100; left: 16px; right: 16px; top: 50%; transform: translateY(-50%);
-  display: grid; gap: 14px; padding: 18px; background: var(--fundo); border: 2px solid var(--tinta);
-  border-radius: var(--raio); box-shadow: var(--sombra);
+  display: grid; gap: 14px; padding: 18px; background: var(--fundo); border: 2px solid var(--tinta); border-radius: var(--raio);
 }
+#vazio { position: absolute; z-index: 1100; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); box-shadow: var(--sombra); }
 .vazio p { margin: 0; font-size: 18px; }
 
 .mapa-acoes {
@@ -90,7 +90,7 @@ main { position: relative; flex: 1; min-height: 0; }
 .resultado { margin: 16px 0 0; padding: 0; font-weight: 600; }
 .resultado:empty { display: none; }
 .resultado:not(:empty) { padding: 12px 14px; background: var(--fundo-2); border-radius: 10px; }
-.resultado.erro { color: #b71c1c; background: #ffebee; }
+.resultado.erro { color: #8e0000; background: #ffebee; }
 .resultado p { margin: 0 0 4px; }
 .resultado ul { margin: 4px 0 0; padding-left: 20px; font-weight: 500; overflow-wrap: anywhere; }
 .grupos { margin: 24px 0 0; padding: 0; border: 0; }
@@ -118,4 +118,4 @@ nav.abas button[aria-current="page"] svg { color: #fff; background: var(--primar
   box-shadow: var(--sombra); pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }

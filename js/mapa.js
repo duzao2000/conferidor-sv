@@ -55,9 +55,12 @@ export function desenhar(mapa, itens, registros, aoTocar) {
   }
 }
 
+// Ponto do GPS em tinta escura com anel branco: fora da tabela de cores das situações (o azul é o F-).
+// Fica numa camada própria acima dos marcadores, sem receber toque; o círculo de precisão vai para trás deles.
 export function seguirGps(mapa, aoMover) {
-  const precisao = L.circle([0, 0], { radius: 1, color: '#1565c0', weight: 1, fillOpacity: 0.12, interactive: false, className: 'sv-gps-precisao' });
-  const ponto = L.circleMarker([0, 0], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#1565c0', fillOpacity: 1, interactive: false, className: 'sv-gps' });
+  if (!mapa.getPane('svGps')) Object.assign(mapa.createPane('svGps').style, { zIndex: 650, pointerEvents: 'none' });
+  const precisao = L.circle([0, 0], { radius: 1, color: '#111111', weight: 1, fillOpacity: 0.1, interactive: false, className: 'sv-gps-precisao' });
+  const ponto = L.circleMarker([0, 0], { pane: 'svGps', radius: 8, color: '#ffffff', weight: 3, fillColor: '#111111', fillOpacity: 1, interactive: false, className: 'sv-gps' });
   const aviso = L.DomUtil.create('div', 'sv-gps-aviso', mapa.getContainer());
   aviso.hidden = true;
   let primeira = true;
@@ -65,7 +68,7 @@ export function seguirGps(mapa, aoMover) {
   const id = navigator.geolocation.watchPosition(p => {
     const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
     aviso.hidden = true;
-    precisao.setLatLng([lat, lon]).setRadius(acc).addTo(mapa);
+    precisao.setLatLng([lat, lon]).setRadius(acc).addTo(mapa).bringToBack();
     ponto.setLatLng([lat, lon]).addTo(mapa);
     if (primeira) mapa.setView([lat, lon], Math.max(mapa.getZoom(), 17));
     primeira = false;

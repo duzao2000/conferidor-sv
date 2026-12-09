@@ -10,7 +10,7 @@ const CABECALHO = 'id;rodovia;km;sentido;codigo;velocidade;acao;dimensao;suporte
 const SITUACAO = { implantada: 'implantada', 'implantada-fora-posicao': 'implantada fora da posição', pendente: 'pendente',
   retirada: 'retirada', 'nao-retirada': 'não retirada', 'fora-projeto': 'fora do projeto' };
 
-let itens = [], registros = [], visiveis = [], pos = null, aba = 'mapa', ofertados = [];
+let itens = [], registros = [], visiveis = [], pos = null, aba = 'mapa';
 const pulados = new Set(); // "Pular" vale só nesta sessão: recarregar o app oferece a placa de novo
 let gruposFora = lerGruposFora();
 
@@ -18,8 +18,13 @@ function lerGruposFora() {
   try { return JSON.parse(localStorage.getItem('sv-grupos-fora')) ?? GRUPOS_FORA_PADRAO; } catch { return GRUPOS_FORA_PADRAO; }
 }
 
+// Movimento reduzido: o Leaflet anima zoom e pan em JS, fora do alcance do CSS; vale para o mapa criado a seguir.
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (calmo) L.Map.mergeOptions({ zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false });
+
 const mapa = criarMapa($('#mapa'));
-mapa.zoomControl.setPosition('bottomleft');
+mapa.zoomControl.remove(); // o padrão do Leaflet fica no canto de cima e com rótulos em inglês
+L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(mapa);
 
 let tAviso;
 function avisar(texto, fixo = false) {
@@ -58,9 +63,7 @@ function atualizar() {
 }
 
 function conferir(candidatos) {
-  const antes = $('.conf-folha');
-  abrirConferencia(candidatos, pos, { aoSalvar });
-  if ($('.conf-folha') !== antes) ofertados = candidatos.map((c) => c.item.id); // folha já tocada ignora a nova abertura
+  abrirConferencia(candidatos, pos, { aoSalvar, aoFechar: () => candidatos.forEach((c) => pulados.add(c.item.id)) });
 }
 
 // Pop-up sozinho: só no Mapa, com GPS bom, sem folha aberta, nas placas visíveis ainda sem resposta.
@@ -84,27 +87,42 @@ function aoSalvar(reg) {
   verificar(); // placa vizinha no mesmo ponto abre em seguida
 }
 
-// O Pular da folha (conferencia.js) não avisa o app; o clique sobe até o document.
-document.addEventListener('click', (e) => {
-  if (e.target.closest('.conf-pular')) ofertados.forEach((id) => pulados.add(id));
+// A folha de conferência (conferencia.js) vira diálogo para teclado e leitor de tela: o foco entra nela ao abrir,
+// Esc equivale a "Pular" e, ao fechar, o foco volta para onde estava.
+let focoAntes = null;
+new MutationObserver(() => {
+  const folha = $('.conf-folha');
+  if (folha && !folha.hasAttribute('tabindex')) {
+    focoAntes ??= document.activeElement;
+    folha.tabIndex = -1;
+    folha.focus({ preventScroll: true });
+  } else if (!folha && focoAntes) {
+    focoAntes.focus({ preventScroll: true });
+    focoAntes = null;
+  }
+}).observe(document.body, { childList: true });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('.conf-folha .conf-pular')?.click();
 });
 
 const aqui = () => (pos ? Promise.resolve(pos) : new Promise((ok, falha) => navigator.geolocation.getCurrentPosition(
   ({ coords: c }) => ok({ lat: c.latitude, lon: c.longitude, acc: c.accuracy }), falha,
   { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 })));
-const semGps = (e) => `Sem GPS (${e?.message || 'sem sinal'}). Ligue a localização e tente de novo.`;
+// e.message vem do navegador, em inglês; o código do erro já diz o motivo.
+const semGps = (e) => (e?.code === 1 ? 'GPS bloqueado: permita a localização para este site nas configurações do navegador.'
+  : 'Sem sinal de GPS. Ligue a localização, vá para um lugar aberto e tente de novo.');
 
 $('#centralizar').addEventListener('click', () => {
-  if (pos) mapa.setView([pos.lat, pos.lon], Math.max(mapa.getZoom(), 18));
+  if (pos) mapa.setView([pos.lat, pos.lon], Math.max(mapa.getZoom(), 18), { animate: !calmo });
   else avisar('Aguardando o GPS…');
 });
 
-$('#fora').addEventListener('click', async () => {
-  try {
-    const p = await aqui();
-    ofertados = [];
-    abrirForaDoProjeto(p, { aoSalvar });
-  } catch (e) { avisar(semGps(e)); }
+// Sem GPS ainda, a leitura leva até 20 s: o botão diz o que está fazendo e não abre duas folhas.
+$('#fora').addEventListener('click', async ({ currentTarget: b }) => {
+  const texto = b.textContent;
+  Object.assign(b, { disabled: true, textContent: 'Lendo o GPS…' });
+  try { abrirForaDoProjeto(await aqui(), { aoSalvar }); } catch (e) { avisar(semGps(e)); }
+  Object.assign(b, { disabled: false, textContent: texto });
 });
 
 const form = $('#form-filtros');
@@ -120,15 +138,25 @@ function mostrar(nome) {
     if (b.dataset.aba === nome) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  if (nome === 'numeros') renderNumeros($('#numeros'), itens, registros, gruposFora);
-  if (nome === 'exportar') renderExportar($('#exportar'));
+  const vazio = !itens.length && !registros.length;
+  if (nome === 'numeros') vazio ? semProjeto($('#numeros')) : renderNumeros($('#numeros'), itens, registros, gruposFora);
+  if (nome === 'exportar') vazio ? semProjeto($('#exportar')) : renderExportar($('#exportar'));
   if (nome === 'projeto') renderProjeto();
   if (nome === 'mapa') verificar();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-aba], [data-ir]');
   if (b) mostrar(b.dataset.aba ?? b.dataset.ir);
+  if (e.target.closest('.conf-candidato')) $('.conf-folha')?.focus(); // a lista virou a ficha: o foco não fica no body
 });
+
+// Sem projeto, Números e Exportar mostram o mesmo aviso do mapa, não uma tabela de zeros nem botões que exportam nada.
+function semProjeto(el) {
+  const v = $('#vazio').cloneNode(true);
+  v.removeAttribute('id');
+  v.hidden = false;
+  el.replaceChildren(v);
+}
 
 function renderProjeto() {
   const porRodovia = Map.groupBy(itens, (i) => i.rodovia);
@@ -164,7 +192,7 @@ async function importar(file) {
     res.replaceChildren(...linhas.map((t) => Object.assign(document.createElement('p'), { textContent: t })), r.erros.length ? lista : '');
     res.classList.toggle('erro', !r.total);
     const novos = itens.filter((i) => r.rodovias.includes(i.rodovia));
-    if (novos.length) mapa.fitBounds(L.latLngBounds(novos.map((i) => [i.lat, i.lon])), { padding: [24, 24], maxZoom: 17 });
+    if (novos.length) mapa.fitBounds(L.latLngBounds(novos.map((i) => [i.lat, i.lon])), { padding: [24, 24], maxZoom: 17, animate: !calmo });
   } catch (e) {
     res.textContent = `Não foi possível importar ${file.name}: ${e?.message || e}`;
     res.classList.add('erro');
@@ -181,15 +209,22 @@ $('#importar').addEventListener('change', (e) => {
 });
 
 // Sem salvarProjeto em dados.js: o exemplo passa pelo mesmo caminho de um CSV importado e fica guardado.
-$('#exemplo').addEventListener('click', async () => {
+$('#exemplo').addEventListener('click', async ({ currentTarget: b }) => {
+  const res = $('#projeto-resultado');
+  b.disabled = true;
+  res.classList.remove('erro');
+  res.textContent = 'Lendo o GPS…';
   let p;
   try { p = await aqui(); } catch (e) {
-    $('#projeto-resultado').textContent = semGps(e);
-    return;
+    res.textContent = semGps(e);
+    res.classList.add('erro');
   }
-  const colunas = CABECALHO.split(';');
-  const csv = [CABECALHO, ...exemploPerto(p.lat, p.lon).map((i) => colunas.map((c) => i[c] ?? '').join(';'))].join('\n');
-  await importar(new File([csv], 'projeto-sv_DEMO.csv'));
+  if (p) {
+    const colunas = CABECALHO.split(';');
+    const csv = [CABECALHO, ...exemploPerto(p.lat, p.lon).map((i) => colunas.map((c) => i[c] ?? '').join(';'))].join('\n');
+    await importar(new File([csv], 'projeto-sv_DEMO.csv'));
+  }
+  b.disabled = false;
 });
 
 try {
