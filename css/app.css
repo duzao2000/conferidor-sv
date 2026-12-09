@@ -1,1 +1,121 @@
-/* app.css: dono em AGENTS.md */
+/* app.css: casca do app (A6). Uso ao sol, com uma mão: fundo claro, tinta quase preta, alvos ≥ 48 px. */
+:root {
+  --tinta: #111; --tinta-2: #333; --fundo: #fff; --fundo-2: #eef1f4; --primaria: #0d47a1; --foco: #ff6f00;
+  --nav: 68px; --fonte: system-ui, -apple-system, Roboto, sans-serif; --raio: 12px; --sombra: 0 2px 10px rgba(0, 0, 0, .3);
+  color-scheme: light; accent-color: var(--primaria); caret-color: var(--primaria);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  font: 17px/1.4 var(--fonte); color: var(--tinta); background: var(--fundo);
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { color: #fff; background: var(--primaria); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+[hidden] { display: none !important; }
+button, input, select { font-family: inherit; }
+nav svg, .fab svg, summary svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+main { position: relative; flex: 1; min-height: 0; }
+.aba { position: absolute; inset: 0; }
+#mapa { position: absolute; inset: 0; }
+
+/* Botões da casca: mesmo vocabulário da folha de conferência (borda de 2 px em tinta, azul para a ação principal). */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 10px 18px;
+  font: 700 18px/1.2 var(--fonte); color: var(--tinta); background: var(--fundo); border: 2px solid var(--tinta);
+  border-radius: 10px; cursor: pointer;
+}
+.botao.primario { color: #fff; background: var(--primaria); border-color: var(--primaria); }
+.botao:active { filter: brightness(.9); }
+
+/* Mapa: filtros e aviso no topo; ações no canto de baixo à direita, onde o polegar alcança. */
+.mapa-topo { position: absolute; z-index: 1100; top: 8px; left: 8px; right: 8px; display: grid; gap: 8px; pointer-events: none; }
+.mapa-topo > * { pointer-events: auto; }
+#filtros { background: var(--fundo); border: 2px solid var(--tinta); border-radius: var(--raio); box-shadow: var(--sombra); }
+#filtros summary {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; font-weight: 700; cursor: pointer;
+  list-style: none;
+}
+#filtros summary::-webkit-details-marker { display: none; }
+#filtros summary::after {
+  content: ''; width: 10px; height: 10px; margin-left: 4px; border: solid var(--tinta); border-width: 0 3px 3px 0;
+  transform: translateY(-3px) rotate(45deg); transition: transform .2s ease-out;
+}
+#filtros[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.contagem { margin-left: auto; font-weight: 600; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.filtros { display: grid; gap: 12px; padding: 4px 14px 14px; max-height: 60dvh; overflow-y: auto; }
+.filtros label, .grupos legend { display: grid; gap: 4px; font-weight: 700; }
+.filtros .km { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filtros select, .filtros input {
+  min-height: 52px; width: 100%; padding: 0 12px; font: 500 18px var(--fonte); color: var(--tinta);
+  background: var(--fundo); border: 2px solid var(--tinta); border-radius: 10px;
+}
+.filtros input::placeholder { color: #5f6368; }
+
+.gps-fraco {
+  margin: 0; padding: 12px 14px; font-weight: 700; color: var(--tinta); background: #ffb300;
+  border: 2px solid var(--tinta); border-radius: var(--raio); box-shadow: var(--sombra);
+}
+/* Aviso de erro do GPS (mapa.js) sobe para o topo: embaixo ele cobriria o zoom e os botões. */
+#mapa .sv-gps-aviso { top: 72px; bottom: auto; }
+
+.vazio {
+  position: absolute; z-index: 1100; left: 16px; right: 16px; top: 50%; transform: translateY(-50%);
+  display: grid; gap: 14px; padding: 18px; background: var(--fundo); border: 2px solid var(--tinta);
+  border-radius: var(--raio); box-shadow: var(--sombra);
+}
+.vazio p { margin: 0; font-size: 18px; }
+
+.mapa-acoes {
+  position: absolute; z-index: 1100; right: 12px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end;
+  gap: 12px;
+}
+.fab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 20px; font: 700 18px/1 var(--fonte);
+  color: #fff; background: var(--primaria); border: 2px solid var(--primaria); border-radius: 16px;
+  box-shadow: var(--sombra); cursor: pointer;
+}
+.fab-sec { color: var(--tinta); background: var(--fundo); border-color: var(--tinta); }
+.fab:active { filter: brightness(.9); }
+
+/* Painéis das outras abas cobrem o mapa. */
+.painel { z-index: 1200; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; background: var(--fundo); }
+.painel h1 { margin: 4px 0 12px; font-size: 26px; line-height: 1.2; }
+.painel .sv-num, .painel .sv-exportar { padding: 0; }
+.projeto-atual { margin: 0 0 16px; font-size: 18px; }
+.acoes { display: grid; gap: 12px; }
+.dica { margin: 0; color: var(--tinta-2); }
+.resultado { margin: 16px 0 0; padding: 0; font-weight: 600; }
+.resultado:empty { display: none; }
+.resultado:not(:empty) { padding: 12px 14px; background: var(--fundo-2); border-radius: 10px; }
+.resultado.erro { color: #b71c1c; background: #ffebee; }
+.resultado p { margin: 0 0 4px; }
+.resultado ul { margin: 4px 0 0; padding-left: 20px; font-weight: 500; overflow-wrap: anywhere; }
+.grupos { margin: 24px 0 0; padding: 0; border: 0; }
+.grupos legend { padding: 0; margin-bottom: 4px; font-size: 20px; }
+#grupos-lista { display: grid; margin-top: 8px; border-top: 1px solid #bbb; }
+#grupos-lista label { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid #bbb; font-size: 18px; cursor: pointer; }
+#grupos-lista input { width: 26px; height: 26px; margin: 0; }
+
+/* Barra de abas no padrão Material: ícone com indicador em pílula na aba atual. */
+nav.abas {
+  display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom);
+  background: var(--fundo); border-top: 2px solid var(--tinta);
+}
+nav.abas button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: var(--nav);
+  padding: 6px 0; font: 600 14px/1 var(--fonte); color: var(--tinta-2); background: none; border: 0; cursor: pointer;
+}
+nav.abas svg { width: 56px; height: 32px; padding: 4px 16px; border-radius: 16px; }
+nav.abas button[aria-current="page"] { color: var(--primaria); font-weight: 800; }
+nav.abas button[aria-current="page"] svg { color: #fff; background: var(--primaria); }
+
+/* Aviso curto (salvo, erro) no topo do mapa: embaixo ele cobriria os botões que o polegar usa. */
+.mapa-topo > .aviso {
+  margin: 0; padding: 14px 16px; font-weight: 700; color: #fff; background: var(--tinta); border-radius: var(--raio);
+  box-shadow: var(--sombra); pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
