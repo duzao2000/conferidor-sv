@@ -1,0 +1,6 @@
+Leaflet 1.9.4, JSZip 3.10.1, SheetJS xlsx.mini 0.20.3, idb-keyval 6.2.1 (baixados em 2026-12-09)
+db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a *leaflet.js
+a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6 *leaflet.css
+acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e *jszip.min.js
+0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939 *xlsx.mini.min.js
+541fcbcdaeb77fa87250844fd40e1ed0faf79be2e7f29be1aefb8b9ca19f7ce5 *idb-keyval.js
